@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Виджет EasySchool на iPhone</title>
+<style>
+body{margin:0;background:#F6F0E2;color:#221E1D;font-family:'Segoe UI','Open Sans',sans-serif;font-size:18px;line-height:1.55}
+a{color:#2F6B5E}
+.wrap{max-width:820px;margin:0 auto;padding:24px 20px 56px}
+.brand{font-weight:800;font-size:22px;margin-bottom:28px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:0 0 18px}
+h2{font-size:22px;margin:34px 0 12px}
+p{margin:0 0 14px}
+.card{background:#FFFDF8;border:1px solid #E5DCC6;border-radius:22px;padding:20px;margin:18px 0}
+.warn{background:#E4F0EA;border-color:#CBE0D6}
+ol{padding-left:24px;margin:0}
+li{margin:0 0 10px}
+code{background:#EFE7D7;border-radius:6px;padding:1px 6px;font-size:0.92em}
+button{display:inline-block;border:0;background:#2F6B5E;color:#FFFDF8;padding:15px 26px;border-radius:14px;font-weight:700;font-size:18px;cursor:pointer}
+button:active{opacity:.8}
+textarea{width:100%;box-sizing:border-box;height:320px;margin-top:14px;border:1px solid #D8CCB6;border-radius:16px;padding:14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;background:#FFFDF8;color:#221E1D}
+.note{font-size:16px;color:#6B645A}
+.badge{display:inline-block;background:#E4F0EA;color:#2F6B5E;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="brand"><a href="index.html" style="color:#221E1D;text-decoration:none">EasySchool</a></div>
+<div class="badge">iPhone · бесплатно</div>
+<h1>Виджет расписания на iPhone</h1>
+
+<div class="card warn">
+<p style="margin:0"><b>Почему нельзя просто включить виджет в веб-версии.</b> Apple разрешает домашние виджеты только нативным приложениям через WidgetKit. Веб-приложение, добавленное на экран «Домой», такого доступа не имеет. Бесплатный обход — приложение <b>Scriptable</b>: оно рисует виджет по нашему скрипту.</p>
+</div>
+
+<h2>Что понадобится</h2>
+<ul>
+<li>iPhone с iOS 14 или новее.</li>
+<li>Приложение <b>Scriptable</b> из App Store — бесплатно.</li>
+<li>Расписание из EasySchool: «Ещё» → «Резервная копия» → «Показать JSON».</li>
+</ul>
+
+<h2>Установка за 6 шагов</h2>
+<div class="card">
+<ol>
+<li>Установите <b>Scriptable</b> из App Store.</li>
+<li>В EasySchool откройте «Ещё» → «Резервная копия» → «Показать JSON» и скопируйте весь текст.</li>
+<li>Нажмите кнопку <b>«Скопировать скрипт»</b> ниже.</li>
+<li>В Scriptable нажмите <b>+</b> → <b>New Script</b>, вставьте скрипт и назовите его <b>EasySchool</b>.</li>
+<li>Найдите строку <code>const DATA = null;</code> и замените <code>null</code> на JSON из приложения: <code>const DATA = {...};</code></li>
+<li>Запустите скрипт — появится превью. Затем долго нажмите на рабочий стол → <b>+</b> → <b>Scriptable</b> → выберите размер → добавьте виджет → долго нажмите на него → <b>Edit Widget</b> → Script: <b>EasySchool</b>.</li>
+</ol>
+</div>
+
+<h2>Скрипт</h2>
+<p class="note">В скрипте уже есть демо-расписание, чтобы виджет сразу выглядел живым. Замените DATA на своё расписание.</p>
+<button id="copy" type="button">Скопировать скрипт</button>
+<textarea id="code" readonly spellcheck="false">// EasySchool — виджет расписания для Scriptable (iPhone).
+//
+// Как подключить:
+// 1. Установите Scriptable из App Store (бесплатно).
+// 2. В EasySchool откройте «Ещё» → «Резервная копия» → «Показать JSON»
+//    и скопируйте весь JSON.
+// 3. В Scriptable создайте новый скрипт, вставьте этот код.
+// 4. Замените `const DATA = null;` на `const DATA = &lt;вставленный JSON&gt;;`
+// 5. Запустите скрипт один раз — появится превью.
+// 6. Добавьте виджет Scriptable на рабочий стол и выберите этот скрипт.
+//
+// Если расписание меняется, просто обновите DATA. Либо укажите DATA_URL —
+// ссылку на raw-JSON (например, GitHub Gist), и виджет будет брать данные
+// оттуда без редактирования кода.
+
+// ↓↓↓ ВСТАВЬТЕ СЮДА JSON ИЗ ПРИЛОЖЕНИЯ ВМЕСТО null ↓↓↓
+const DATA = null;
+
+// Необязательно: прямая ссылка на JSON (raw GitHub Gist и т.п.).
+// Если DATA заполнен, используется DATA. Если DATA = null и URL пустой,
+// показывается демо-расписание.
+const DATA_URL = "";
+
+// Необязательно: ссылка, которая открывается по нажатию на виджет.
+// Например, адрес веб-версии приложения.
+const APP_URL = "";
+
+const DEMO = {
+  school: "Школа №1",
+  klass: "9А",
+  lessons: [
+    { day: 1, slot: 1, subject: "Алгебра", room: "204", teacher: "Петрова И.С." },
+    { day: 1, slot: 2, subject: "Русский язык", room: "112", teacher: "Соколова А.В." },
+    { day: 1, slot: 3, subject: "Физика", room: "301", teacher: "Орлов Д.М." },
+    { day: 2, slot: 1, subject: "Геометрия", room: "204", teacher: "Петрова И.С." },
+    { day: 2, slot: 2, subject: "Литература", room: "112", teacher: "Соколова А.В." },
+    { day: 3, slot: 1, subject: "Алгебра", room: "204", teacher: "Петрова И.С." },
+    { day: 4, slot: 1, subject: "Геометрия", room: "204", teacher: "Петрова И.С." },
+    { day: 5, slot: 1, subject: "Алгебра", room: "204", teacher: "Петрова И.С." },
+    { day: 6, slot: 1, subject: "Практикум", room: "204", teacher: "Петрова И.С." },
+  ],
+  bells: [
+    { slot: 1, start: "08:00", end: "08:45" },
+    { slot: 2, start: "08:55", end: "09:40" },
+    { slot: 3, start: "09:55", end: "10:40" },
+    { slot: 4, start: "10:55", end: "11:40" },
+    { slot: 5, start: "11:55", end: "12:40" },
+    { slot: 6, start: "12:50", end: "13:35" },
+    { slot: 7, start: "13:45", end: "14:30" },
+    { slot: 8, start: "14:40", end: "15:25" },
+  ],
+};
+
+const DAY_SHORT = ["ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"];
+const DAY_FULL = [
+  "воскресенье",
+  "понедельник",
+  "вторник",
+  "среда",
+  "четверг",
+  "пятница",
+  "суббота",
+];
+const MONTH_SHORT = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+
+const LIGHT = {
+  bg: "#F6F0E2",
+  ink: "#211D1C",
+  muted: "#8D8172",
+  accent: "#2C6E63",
+  soft: "#E4EFEA",
+  line: "#E4D8C2",
+};
+const DARK = {
+  bg: "#151210",
+  ink: "#F3EBDD",
+  muted: "#A29685",
+  accent: "#6FC0AE",
+  soft: "#1E302C",
+  line: "#3A322B",
+};
+
+function palette() {
+  let dark = false;
+  try {
+    dark = Device.isUsingDarkAppearance();
+  } catch (error) {
+    dark = false;
+  }
+  const C = dark ? DARK : LIGHT;
+  return {
+    bg: new Color(C.bg),
+    ink: new Color(C.ink),
+    muted: new Color(C.muted),
+    accent: new Color(C.accent),
+    soft: new Color(C.soft),
+    line: new Color(C.line),
+  };
+}
+
+function toMin(value) {
+  const parts = String(value ?? "").trim().split(/[:.]/);
+  const h = Number(parts[0]);
+  const m = Number(parts[1] ?? 0);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+  return h * 60 + m;
+}
+
+function normalize(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const lessons = Array.isArray(raw.lessons) ? raw.lessons : [];
+  const bells = Array.isArray(raw.bells) ? raw.bells : [];
+  if (!lessons.length || !bells.length) return null;
+
+  const bellMap = {};
+  for (const bell of bells) {
+    const start = toMin(bell.start);
+    const end = toMin(bell.end);
+    if (start == null || end == null) continue;
+    bellMap[Number(bell.slot)] = {
+      start,
+      end,
+      startText: String(bell.start),
+      endText: String(bell.end),
+    };
+  }
+
+  return {
+    school: typeof raw.school === "string" ? raw.school : "EasySchool",
+    klass: typeof raw.klass === "string" ? raw.klass : "",
+    lessons: lessons
+      .map((lesson) =&gt; ({
+        day: Number(lesson.day),
+        slot: Number(lesson.slot),
+        subject: String(lesson.subject ?? "").trim(),
+        room: String(lesson.room ?? "").trim(),
+        teacher: String(lesson.teacher ?? "").trim(),
+      }))
+      .filter((lesson) =&gt; lesson.subject &amp;&amp; lesson.day &gt;= 1 &amp;&amp; lesson.day &lt;= 6),
+    bells: bellMap,
+  };
+}
+
+function lessonsForDay(data, day) {
+  return data.lessons
+    .filter((lesson) =&gt; lesson.day === day)
+    .sort((a, b) =&gt; a.slot - b.slot)
+    .map((lesson) =&gt; ({ ...lesson, bell: data.bells[lesson.slot] || null }))
+    .filter((lesson) =&gt; lesson.bell);
+}
+
+function nextSchoolDay(data, now) {
+  for (let offset = 1; offset &lt;= 7; offset += 1) {
+    const date = new Date(now.getTime());
+    date.setDate(date.getDate() + offset);
+    const lessons = lessonsForDay(data, date.getDay());
+    if (lessons.length) {
+      return { day: date.getDay(), tomorrow: offset === 1, lessons };
+    }
+  }
+  return null;
+}
+
+function pluralMinutes(value) {
+  const n = Math.max(0, Math.round(value));
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 &amp;&amp; mod100 !== 11) return `${n} минута`;
+  if (mod10 &gt;= 2 &amp;&amp; mod10 &lt;= 4 &amp;&amp; (mod100 &lt; 12 || mod100 &gt; 14)) return `${n} минуты`;
+  return `${n} минут`;
+}
+
+function buildState(data, now) {
+  const day = now.getDay();
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const today = lessonsForDay(data, day);
+  const current = today.find((l) =&gt; minutes &gt;= l.bell.start &amp;&amp; minutes &lt; l.bell.end) || null;
+  const next = today.find((l) =&gt; minutes &lt; l.bell.start) || null;
+  const last = today.length ? today[today.length - 1] : null;
+  const upcoming = current
+    ? today.find((l) =&gt; l.bell.start &gt;= current.bell.end) || null
+    : next;
+
+  let mode = "free";
+  if (current) mode = "current";
+  else if (next) mode = "next";
+  else if (last) mode = "finished";
+
+  return {
+    day,
+    minutes,
+    today,
+    current,
+    next,
+    last,
+    upcoming,
+    mode,
+    progress: current
+      ? Math.min(1, Math.max(0, (minutes - current.bell.start) / Math.max(1, current.bell.end - current.bell.start)))
+      : 0,
+    nextDay: mode === "finished" || day === 0 || today.length === 0 ? nextSchoolDay(data, now) : null,
+  };
+}
+
+async function loadData() {
+  let raw = DATA;
+  let fromUrl = false;
+
+  if (!raw &amp;&amp; DATA_URL) {
+    try {
+      const request = new Request(DATA_URL);
+      request.timeoutInterval = 15;
+      raw = await request.loadJSON();
+      fromUrl = true;
+    } catch (error) {
+      raw = null;
+    }
+  }
+
+  const normalized = normalize(raw);
+  if (normalized) return { data: normalized, demo: false, fromUrl };
+
+  const demo = normalize(DEMO);
+  return { data: demo, demo: !fromUrl, fromUrl: false, failed: Boolean(DATA_URL &amp;&amp; !fromUrl) };
+}
+
+function addKicker(widget, text, color, size = 10) {
+  const label = widget.addText(text.toUpperCase());
+  label.font = Font.boldSystemFont(size);
+  label.textColor = color;
+  label.lineLimit = 1;
+  return label;
+}
+
+function addHeader(widget, C, now, demo) {
+  const header = widget.addStack();
+  header.layoutHorizontally();
+  header.centerAlignContent();
+
+  const brand = header.addText("EASYSCHOOL");
+  brand.font = Font.boldSystemFont(10);
+  brand.textColor = C.accent;
+  brand.lineLimit = 1;
+
+  if (demo) {
+    const badge = header.addText("  ДЕМО");
+    badge.font = Font.boldSystemFont(9);
+    badge.textColor = C.muted;
+  }
+
+  header.addSpacer();
+
+  const date = header.addText(
+    `${DAY_SHORT[now.getDay()]} · ${now.getDate()} ${MONTH_SHORT[now.getMonth()]}`
+  );
+  date.font = Font.mediumSystemFont(10);
+  date.textColor = C.muted;
+  date.lineLimit = 1;
+}
+
+function addAccentLine(widget, C) {
+  widget.addSpacer(6);
+  const bar = widget.addStack();
+  bar.size = new Size(0, 4);
+  bar.backgroundColor = C.accent;
+  bar.cornerRadius = 2;
+  widget.addSpacer(8);
+}
+
+function addLessonRows(widget, C, state, limit) {
+  const rows = state.today.slice(0, limit);
+  for (const lesson of rows) {
+    const isCurrent = state.current &amp;&amp; state.current.slot === lesson.slot;
+    const isNext = state.next &amp;&amp; state.next.slot === lesson.slot;
+    const row = widget.addStack();
+    row.layoutHorizontally();
+    row.centerAlignContent();
+    row.spacing = 8;
+
+    const time = row.addText(lesson.bell.startText);
+    time.font = Font.mediumSystemFont(11);
+    time.textColor = isCurrent ? C.accent : C.muted;
+    time.lineLimit = 1;
+
+    const subject = row.addText(lesson.subject);
+    subject.font = isCurrent ? Font.boldSystemFont(13) : Font.mediumSystemFont(13);
+    subject.textColor = isCurrent ? C.accent : C.ink;
+    subject.lineLimit = 1;
+
+    row.addSpacer();
+
+    const room = row.addText(lesson.room ? `каб. ${lesson.room}` : "");
+    room.font = Font.systemFont(11);
+    room.textColor = C.muted;
+    room.lineLimit = 1;
+
+    if (isNext &amp;&amp; !isCurrent) {
+      subject.textColor = C.accent;
+    }
+    widget.addSpacer(3);
+  }
+}
+
+function addFooter(widget, C, data, state) {
+  widget.addSpacer();
+  const parts = [];
+  if (state.mode === "current" &amp;&amp; state.upcoming) {
+    parts.push(`Дальше: ${state.upcoming.subject} · ${state.upcoming.bell.startText}`);
+  } else if (state.mode === "current") {
+    parts.push(state.current.teacher || `${data.school}${data.klass ? ` · ${data.klass}` : ""}`);
+  } else if (state.mode === "next") {
+    parts.push(state.next.teacher || `${data.school}${data.klass ? ` · ${data.klass}` : ""}`);
+  } else if (state.nextDay) {
+    const first = state.nextDay.lessons[0];
+    parts.push(
+      `${state.nextDay.tomorrow ? "Завтра" : DAY_FULL[state.nextDay.day]}: ${first.subject} · ${first.bell.startText}`
+    );
+  } else {
+    parts.push(`${data.school}${data.klass ? ` · ${data.klass}` : ""}`);
+  }
+
+  const footer = widget.addText(parts.join(""));
+  footer.font = Font.systemFont(10);
+  footer.textColor = C.muted;
+  footer.lineLimit = 1;
+}
+
+function buildWidget(data, state, now, options) {
+  const C = palette();
+  const family = options.family || "medium";
+  const widget = new ListWidget();
+  widget.backgroundColor = C.bg;
+  widget.setPadding(16, 16, 16, 16);
+  if (APP_URL) widget.url = APP_URL;
+  widget.refreshAfterDate = new Date(Date.now() + 10 * 60 * 1000);
+
+  addHeader(widget, C, now, options.demo);
+  addAccentLine(widget, C);
+
+  if (family === "small") {
+    addKicker(widget, kickerFor(state), C.accent, 9);
+    const title = widget.addText(titleFor(state));
+    title.font = Font.boldSystemFont(20);
+    title.textColor = C.ink;
+    title.lineLimit = 2;
+    title.minimumScaleFactor = 0.7;
+
+    widget.addSpacer(4);
+    const meta = widget.addText(metaFor(state));
+    meta.font = Font.systemFont(11);
+    meta.textColor = C.muted;
+    meta.lineLimit = 2;
+
+    widget.addSpacer();
+    const countdown = widget.addText(countdownFor(state));
+    countdown.font = Font.boldSystemFont(12);
+    countdown.textColor = C.accent;
+    countdown.lineLimit = 1;
+    return widget;
+  }
+
+  if (family === "large") {
+    addKicker(widget, kickerFor(state), C.accent, 10);
+    const title = widget.addText(titleFor(state));
+    title.font = Font.boldSystemFont(22);
+    title.textColor = C.ink;
+    title.lineLimit = 1;
+
+    const meta = widget.addText(metaFor(state));
+    meta.font = Font.systemFont(11);
+    meta.textColor = C.muted;
+    meta.lineLimit = 1;
+
+    widget.addSpacer(8);
+    addKicker(widget, "СЕГОДНЯ", C.muted, 9);
+    widget.addSpacer(5);
+    addLessonRows(widget, C, state, 7);
+    addFooter(widget, C, data, state);
+    return widget;
+  }
+
+  // medium — основной размер
+  addKicker(widget, kickerFor(state), C.accent, 10);
+
+  const title = widget.addText(titleFor(state));
+  title.font = Font.boldSystemFont(22);
+  title.textColor = C.ink;
+  title.lineLimit = 2;
+  title.minimumScaleFactor = 0.75;
+
+  widget.addSpacer(3);
+  const meta = widget.addText(metaFor(state));
+  meta.font = Font.systemFont(11);
+  meta.textColor = C.muted;
+  meta.lineLimit = 1;
+
+  widget.addSpacer(6);
+  const countdown = widget.addText(countdownFor(state));
+  countdown.font = Font.boldSystemFont(13);
+  countdown.textColor = C.accent;
+  countdown.lineLimit = 1;
+
+  addFooter(widget, C, data, state);
+  return widget;
+}
+
+function kickerFor(state) {
+  if (state.mode === "current") return "Сейчас идёт";
+  if (state.mode === "next") return "Следующий урок";
+  if (state.mode === "finished") return "Уроки закончились";
+  if (state.day === 0) return "Воскресенье";
+  return "Сегодня";
+}
+
+function titleFor(state) {
+  if (state.mode === "current" || state.mode === "next") {
+    return (state.current || state.next).subject;
+  }
+  if (state.mode === "finished") return "На сегодня всё";
+  if (state.day === 0) return "Выходной";
+  return "Уроков нет";
+}
+
+function metaFor(state) {
+  if (state.mode === "current" || state.mode === "next") {
+    const lesson = state.current || state.next;
+    const room = lesson.room ? `каб. ${lesson.room}` : "кабинет —";
+    return `${lesson.bell.startText}–${lesson.bell.endText} · ${room}`;
+  }
+  if (state.mode === "finished" &amp;&amp; state.last) {
+    return `Последний урок — ${state.last.subject}`;
+  }
+  return "Сегодня уроков нет";
+}
+
+function countdownFor(state) {
+  if (state.mode === "current") {
+    return `До звонка ${pluralMinutes(state.current.bell.end - state.minutes)}`;
+  }
+  if (state.mode === "next") {
+    return `Через ${pluralMinutes(state.next.bell.start - state.minutes)}`;
+  }
+  if (state.mode === "finished") return "Хорошего дня";
+  if (state.day === 0) return "Отдыхайте";
+  return "Свободный день";
+}
+
+async function main() {
+  const loaded = await loadData();
+  const now = new Date();
+  const state = buildState(loaded.data, now);
+  const family = config.runsInWidget ? config.widgetFamily || "medium" : "medium";
+  const widget = buildWidget(loaded.data, state, now, { family, demo: loaded.demo });
+
+  if (config.runsInWidget) {
+    Script.setWidget(widget);
+  } else {
+    await widget.presentMedium();
+  }
+  Script.complete();
+}
+
+main().catch(async (error) =&gt; {
+  const C = palette();
+  const widget = new ListWidget();
+  widget.backgroundColor = C.bg;
+  widget.setPadding(16, 16, 16, 16);
+  const title = widget.addText("EasySchool");
+  title.font = Font.boldSystemFont(16);
+  title.textColor = C.ink;
+  const text = widget.addText(`Ошибка: ${String(error &amp;&amp; error.message ? error.message : error)}`);
+  text.font = Font.systemFont(11);
+  text.textColor = C.muted;
+  text.lineLimit = 4;
+  if (config.runsInWidget) Script.setWidget(widget);
+  else await widget.presentMedium();
+  Script.complete();
+});
+</textarea>
+<p id="status" class="note" style="min-height:24px"></p>
+
+<h2>Как обновлять расписание</h2>
+<p>При изменении уроков снова экспортируйте JSON и замените блок <code>DATA</code> в скрипте. Если не хочется редактировать код, можно выложить JSON по прямой ссылке (например, raw GitHub Gist) и указать её в <code>DATA_URL</code> — тогда виджет будет брать данные оттуда.</p>
+
+<h2>Что важно знать</h2>
+<ul>
+<li>iOS сама решает, когда обновлять виджет — обычно раз в 15–60 минут. Обратный отсчёт может отставать, это ограничение системы.</li>
+<li>Виджет не читает данные из Safari: расписание передаётся в скрипт вручную через JSON.</li>
+<li>Нажатие на виджет открывает Scriptable. Если указать <code>APP_URL</code>, можно открывать веб-версию EasySchool.</li>
+<li>Настоящий нативный виджет возможен только в приложении для iPhone, собранном через Xcode/EAS с WidgetKit. Для установки нужна программа Apple Developer (99 $/год). Это отдельная задача, веб-версия так не умеет.</li>
+</ul>
+
+<p class="note" style="margin-top:28px"><a href="index.html">← На главную</a> · <a href="app/index.html">Открыть EasySchool</a></p>
+</div>
+
+<script>
+(function () {
+  var button = document.getElementById('copy');
+  var area = document.getElementById('code');
+  var status = document.getElementById('status');
+  function done(ok) {
+    status.textContent = ok ? 'Скрипт скопирован. Откройте Scriptable и вставьте его.' : 'Не удалось скопировать. Выделите текст в поле и скопируйте вручную.';
+  }
+  button.addEventListener('click', function () {
+    var text = area.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { fallback(); });
+    } else {
+      fallback();
+    }
+    function fallback() {
+      try {
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, text.length);
+        done(document.execCommand('copy'));
+      } catch (error) {
+        done(false);
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
